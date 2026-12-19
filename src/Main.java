@@ -33,14 +33,15 @@ public class Main {
         switch (chon) {
             case "1": {
                 SuatChieu s = dv.capNhat(hoiSuat(), now);
-                System.out.print(s.tenPhim + "\n" + s.seatMap.render());
+                System.out.println(s.tenPhim);
+                s.seatMap.printSeatMap();
                 System.out.printf("Đã đặt: %d, lấp đầy %.0f%%, đang chờ: %d%n",
                         s.seatMap.getBookedCount(), s.seatMap.getFillRate() * 100, s.hangDoi.size());
                 break;
             }
             case "2": {
                 VeXemPhim v = dv.datVe(hoiSuat(), hoi("Tên"), Integer.parseInt(hoi("Số ghế")), now);
-                System.out.println(v != null ? "Đang giữ: " + v
+                System.out.println(v != null ? "Đang giữ: " + moTa(v)
                         : "Chưa đặt được (hết ghế liền kề hoặc đang có người chờ). Chọn 5 để đăng ký chờ.");
                 break;
             }
@@ -58,7 +59,7 @@ public class Main {
                 break;
             case "6": {
                 VeXemPhim v = dv.timVe(hoi("Mã vé"), now);
-                System.out.println(v != null ? v.toString() : "Không tìm thấy vé.");
+                System.out.println(v != null ? moTa(v) : "Không tìm thấy vé.");
                 break;
             }
             case "7": {
@@ -73,6 +74,11 @@ public class Main {
         }
     }
 
+    private static String moTa(VeXemPhim v) {
+        return v.maVe + " | " + v.maSuat + " | " + v.tenKhach + " | hàng " + v.hang + ", cột "
+                + v.cotBatDau + "-" + (v.cotBatDau + v.soGhe - 1) + " | " + v.trangThai;
+    }
+
     private static String hoi(String nhan) throws IOException {
         System.out.print(nhan + ": ");
         String s = in.readLine();
@@ -84,6 +90,8 @@ public class Main {
         System.out.print(dsSuat);
         return hoi("Mã suất").toUpperCase();
     }
+
+    /** Mỗi dòng: maSuat;tenPhim;soHang;soCot. Dòng sai được bỏ qua. */
     private static void docDuLieu(String file) {
         try (BufferedReader r = new BufferedReader(
                 new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
@@ -93,7 +101,7 @@ public class Main {
                     int hang = Integer.parseInt(p[2].trim()), cot = Integer.parseInt(p[3].trim());
                     if (hang < 1 || cot < 1) throw new IllegalArgumentException();
                     String ma = p[0].trim().toUpperCase();
-                    dv.themSuat(new SuatChieu(ma, p[1].trim(), new SeatMap(hang, cot)));
+                    dv.themSuat(new SuatChieu(ma, p[1].trim(), hang, cot));
                     dsSuat.append("  ").append(ma).append(" - ").append(p[1].trim()).append('\n');
                 } catch (RuntimeException e) {
                     System.out.println("Bỏ qua dòng sai: " + dong);
