@@ -61,10 +61,16 @@ public class BookingService {
         s.hangDoi.enqueue(new YeuCauCho(ten, k, now));
         xuLyHangDoi(s, now);
     }
-
-    public void xuLyHangDoi(SuatChieu s, long now) {
+         public void xuLyHangDoi(SuatChieu s, long now) {
+        while (!s.hangDoi.isEmpty()) {
+            YeuCauCho y = s.hangDoi.peek();
+            VeXemPhim v = giuGhe(s, y.tenKhach, y.soGhe, now);
+            if (v == null) break;
+            s.hangDoi.dequeue();
+            thongBao.enqueue("Đã cấp ghế cho người chờ " + y.tenKhach + ": " + v.maVe
+                    + " (xác nhận trong 5 phút)");
+        }
     }
-
     private VeXemPhim giuGhe(SuatChieu s, String ten, int k, long now) {
         int[] p = s.seatMap.findBestBlock(k);
         if (p == null) return null;

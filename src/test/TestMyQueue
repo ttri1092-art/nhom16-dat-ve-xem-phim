@@ -1,0 +1,22 @@
+package test;
+
+import ds.MyQueue;
+
+public class TestMyQueue {
+    private static void check(boolean ok, String ten) {
+        if (!ok) throw new AssertionError("SAI: " + ten);
+    }
+
+    public static void main(String[] args) {
+        MyQueue<Integer> q = new MyQueue<>(2);
+        check(q.dequeue() == null && q.peek() == null && q.isEmpty(), "hàng rỗng");
+        int vao = 0, ra = 0;
+        for (int vong = 0; vong < 100; vong++) {
+            for (int i = 0; i < 3; i++) q.enqueue(vao++);
+            for (int i = 0; i < 2; i++) check(q.dequeue() == ra++, "thứ tự FIFO");
+        }
+        check(q.size() == 100, "size");
+        while (!q.isEmpty()) check(q.dequeue() == ra++, "rút hết");
+        System.out.println("MyQueue ĐẠT");
+    }
+}

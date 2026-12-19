@@ -1,0 +1,52 @@
+package test;
+
+import ds.MyQueue;
+import model.*;
+import service.BookingService;
+
+public class TestAll {
+    private static int dem = 0;
+
+    private static void check(boolean ok, String ten) {
+        if (!ok) throw new AssertionError("SAI: " + ten);
+        dem++;
+    }
+
+    public static void main(String[] args) {
+        MyQueue<Integer> q = new MyQueue<>(2);
+        check(q.dequeue() == null && q.peek() == null && q.isEmpty(), "hàng rỗng");
+        int vao = 0, ra = 0;
+        for (int vong = 0; vong < 100; vong++) {          // quay vòng + mở rộng nhiều lần
+            for (int i = 0; i < 3; i++) q.enqueue(vao++);
+            for (int i = 0; i < 2; i++) check(q.dequeue() == ra++, "thứ tự FIFO");
+        }
+        check(q.size() == 100, "size");
+        while (!q.isEmpty()) check(q.dequeue() == ra++, "rút hết");
+
+        long h = SeatMap.HOLD_MS;
+        BookingService dv = new BookingService();
+        SuatChieu s = new SuatChieu("S", "Phim", new SeatMap(2, 3));
+        dv.themSuat(s);
+        VeXemPhim a = dv.datVe("S", "An", 3, 0);
+        VeXemPhim b = dv.datVe("S", "Binh", 2, 0);
+        check(dv.xacNhanVe(a.maVe, 1), "xác nhận");
+        check(dv.datVe("S", "Chi", 2, 1) == null, "hết ghế");
+        dv.dangKyCho("S", "Chi", 3, 1);
+        dv.dangKyCho("S", "Dung", 1, 1);
+        check(s.hangDoi.size() == 2, "người sau không chen lên");
+        check(dv.datVe("S", "Em", 1, 1) == null, "khách mới không chen hàng");
+        check(dv.huyVe(b.maVe, 2) && s.hangDoi.size() == 1, "cấp cho người đầu hàng");
+        check(dv.huyVe(a.maVe, 3) && s.hangDoi.isEmpty(), "cấp cho người tiếp theo");
+        check(!dv.huyVe(a.maVe, 4), "không hủy hai lần");
+        check(dv.timVe("V000004", 3 + h - 1).trangThai == VeXemPhim.TrangThai.HELD, "trước mốc");
+        check(!dv.xacNhanVe("V000004", 3 + h), "hết hạn đúng mốc 5 phút");
+        check(!dv.xacNhanVe("KHONGCO", 3 + h), "mã sai");
+        try {
+            dv.dangKyCho("S", "X", 6, 3 + h);
+            check(false, "k quá lớn");
+        } catch (IllegalArgumentException e) {
+            check(true, "k quá lớn");
+        }
+        System.out.println("ĐẠT " + dem + " kiểm tra");
+    }
+}
