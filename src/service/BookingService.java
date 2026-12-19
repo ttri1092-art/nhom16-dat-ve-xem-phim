@@ -2,12 +2,15 @@ package service;
 
 import ds.MyHashTable;
 import ds.MyQueue;
-import model.*;
-
+import model.SeatMap;
+import model.SuatChieu;
+import model.VeXemPhim;
+import model.YeuCauCho;
 public class BookingService {
-    private final MyHashTable<String, SuatChieu> suatTable = new MyHashTable<>();
+    public static final String HELD = "HELD", PAID = "PAID", CANCELLED = "CANCELLED", EXPIRED = "EXPIRED";
+
     private final MyHashTable<String, VeXemPhim> veTable = new MyHashTable<>();
-    /** maSuat -> các vé đang giữ, theo thứ tự tạo (cũng là thứ tự hết hạn). */
+    private final MyHashTable<String, SuatChieu> suatTable = new MyHashTable<>();
     private final MyHashTable<String, MyQueue<VeXemPhim>> dangGiu = new MyHashTable<>();
     private final MyQueue<String> thongBao = new MyQueue<>();
     private int soVe = 0;
@@ -16,74 +19,86 @@ public class BookingService {
         suatTable.put(s.maSuat, s);
         dangGiu.put(s.maSuat, new MyQueue<>());
     }
-
     public SuatChieu capNhat(String maSuat, long now) {
         SuatChieu s = suatTable.get(maSuat);
         if (s == null) throw new IllegalArgumentException("Không có suất " + maSuat);
+        s.seatMap.releaseExpired(now);
+        MyQueue<VeXemPhim> q = dangGiu.get(maSuat);
+        while (!q.isEmpty()) {
+            VeXemPhim v = q.peek();
+            boolean conGiu = HELD.equals(v.trangThai);
+            if (conGiu && now < v.thoiDiemTao + SeatMap.HOLD_MS) break;
+            if (conGiu) {
+                v.trangThai = EXPIRED;
+                thongBao.enqueue("Vé " + v.maVe + " của " + v.tenKhach + " đã hết hạn giữ ghế.");
+            }
+            q.dequeue();
+        }
+        xuLyHangDoi(s, now);
         return s;
     }
-
-    public VeXemPhim datVe(String maSuat, String ten, int k, long now) {
+    public VeXemPhim datVe(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
-        kiemTra(s, ten, k);
+        kiemTra(s, tenKhach, k);
         if (!s.hangDoi.isEmpty()) return null;   // FIFO chặt: khách mới không chen hàng
-        return giuGhe(s, ten, k, now);
+        return giuGhe(s, tenKhach, k, now);
     }
 
     public boolean xacNhanVe(String maVe, long now) {
         VeXemPhim v = timVe(maVe, now);
-        if (v == null || v.trangThai != VeXemPhim.TrangThai.HELD) return false;
-        suatTable.get(v.maSuat).seatMap.confirm(v.hang, v.cot, v.soGhe);
-        v.trangThai = VeXemPhim.TrangThai.BOOKED;
+        if (v == null || !HELD.equals(v.trangThai)) return false;
+        suatTable.get(v.maSuat).seatMap.confirm(v.hang, v.cotBatDau, v.soGhe);
+        v.trangThai = PAID;
         return true;
     }
 
     public boolean huyVe(String maVe, long now) {
         VeXemPhim v = timVe(maVe, now);
-        if (v == null || (v.trangThai != VeXemPhim.TrangThai.HELD
-                && v.trangThai != VeXemPhim.TrangThai.BOOKED)) return false;
+        if (v == null || !(HELD.equals(v.trangThai) || PAID.equals(v.trangThai))) return false;
         SuatChieu s = suatTable.get(v.maSuat);
-        s.seatMap.release(v.hang, v.cot, v.soGhe);
-        v.trangThai = VeXemPhim.TrangThai.HUY;
+        s.seatMap.release(v.hang, v.cotBatDau, v.soGhe);
+        v.trangThai = CANCELLED;
         xuLyHangDoi(s, now);
         return true;
     }
 
+    /** Tra cứu vé (đã cập nhật hết hạn). Trả null nếu không có mã. */
     public VeXemPhim timVe(String maVe, long now) {
         VeXemPhim v = veTable.get(maVe);
         if (v != null) capNhat(v.maSuat, now);
         return v;
     }
 
-    public void dangKyCho(String maSuat, String ten, int k, long now) {
+    public void dangKyCho(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
-        kiemTra(s, ten, k);
-        s.hangDoi.enqueue(new YeuCauCho(ten, k, now));
+        kiemTra(s, tenKhach, k);
+        s.hangDoi.enqueue(new YeuCauCho(tenKhach, k, now));
         xuLyHangDoi(s, now);
     }
-         public void xuLyHangDoi(SuatChieu s, long now) {
-        while (!s.hangDoi.isEmpty()) {
-            YeuCauCho y = s.hangDoi.peek();
-            VeXemPhim v = giuGhe(s, y.tenKhach, y.soGhe, now);
+    public void xuLyHangDoi(SuatChieu suat, long now) {
+        while (!suat.hangDoi.isEmpty()) {
+            YeuCauCho y = suat.hangDoi.peek();
+            VeXemPhim v = giuGhe(suat, y.tenKhach, y.soGhe, now);
             if (v == null) break;
-            s.hangDoi.dequeue();
+            suat.hangDoi.dequeue();
             thongBao.enqueue("Đã cấp ghế cho người chờ " + y.tenKhach + ": " + v.maVe
                     + " (xác nhận trong 5 phút)");
         }
     }
-    private VeXemPhim giuGhe(SuatChieu s, String ten, int k, long now) {
+
+    private VeXemPhim giuGhe(SuatChieu s, String tenKhach, int k, long now) {
         int[] p = s.seatMap.findBestBlock(k);
         if (p == null) return null;
         s.seatMap.hold(p[0], p[1], k, now);
         String ma = String.format("V%06d", ++soVe);
-        VeXemPhim v = new VeXemPhim(ma, s.maSuat, p[0], p[1], k, ten, now);
+        VeXemPhim v = new VeXemPhim(ma, s.maSuat, tenKhach, p[0], p[1], k, HELD, now);
         veTable.put(ma, v);
         dangGiu.get(s.maSuat).enqueue(v);
         return v;
     }
 
-    private void kiemTra(SuatChieu s, String ten, int k) {
-        if (ten == null || ten.trim().isEmpty())
+    private void kiemTra(SuatChieu s, String tenKhach, int k) {
+        if (tenKhach == null || tenKhach.trim().isEmpty())
             throw new IllegalArgumentException("Tên khách không được trống");
         if (k < 1 || k > s.seatMap.getCols())
             throw new IllegalArgumentException("Số ghế phải từ 1 đến " + s.seatMap.getCols());
