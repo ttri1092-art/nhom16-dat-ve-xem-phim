@@ -1,6 +1,7 @@
 package test;
 
 import ds.MyHashTable;
+import model.SuatChieu;
 
 public class TestMyHashTable {
     public static void main(String[] args) {
@@ -36,5 +37,15 @@ public class TestMyHashTable {
         }
         System.out.println("So luong sau rehash: " + rehashTable.size());
         System.out.println("Tim K13: " + rehashTable.get("K13"));
+
+        MyHashTable<String, SuatChieu> suatTable
+                = new MyHashTable<>();
+
+        SuatChieu suat = new SuatChieu("SC01", "Phim A", 5, 8);
+
+        suatTable.put(suat.maSuat, suat);
+
+// Tìm suất chiếu
+        SuatChieu ketQua = suatTable.get("SC01");
     }
 }
