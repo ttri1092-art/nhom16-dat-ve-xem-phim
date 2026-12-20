@@ -16,6 +16,8 @@ public class BookingService {
     private int soVe = 0;
 
     public void themSuat(SuatChieu s) {
+        if (suatTable.containsKey(s.maSuat))
+            throw new IllegalArgumentException("Trùng mã suất " + s.maSuat);
         suatTable.put(s.maSuat, s);
         dangGiu.put(s.maSuat, new MyQueue<>());
     }
@@ -40,8 +42,42 @@ public class BookingService {
     public VeXemPhim datVe(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
         kiemTra(s, tenKhach, k);
-        if (!s.hangDoi.isEmpty()) return null;   // FIFO chặt: khách mới không chen hàng
-        return giuGhe(s, tenKhach, k, now);
+        if (!s.hangDoi.isEmpty())   // FIFO chặt: khách mới không chen hàng
+            throw new IllegalStateException("Đang có người chờ trước, hãy chọn 5 để đăng ký chờ.");
+        VeXemPhim v = giuGhe(s, tenKhach, k, now);
+        if (v == null)
+            throw new IllegalStateException("Không còn " + k + " ghế liền nhau, hãy chọn 5 để đăng ký chờ.");
+        return v;
+    }
+
+    /**
+     * Đặt k ghế: ưu tiên các ghế liền nhau, nếu không có thì tách thành nhiều vé nhỏ.
+     * Trả về hàng đợi các vé đã giữ.
+     */
+    public MyQueue<VeXemPhim> datVeTach(String maSuat, String tenKhach, int k, long now) {
+        SuatChieu s = capNhat(maSuat, now);
+        if (tenKhach == null || tenKhach.trim().isEmpty())
+            throw new IllegalArgumentException("Tên khách không được trống");
+        if (k < 1)
+            throw new IllegalArgumentException("Số ghế phải lớn hơn 0");
+        if (!s.hangDoi.isEmpty())   // FIFO chặt: khách mới không chen hàng
+            throw new IllegalStateException("Đang có người chờ trước, hãy chọn 5 để đăng ký chờ.");
+        if (s.seatMap.getFreeCount() < k)
+            throw new IllegalStateException("Chỉ còn " + s.seatMap.getFreeCount() + " ghế trống.");
+
+        MyQueue<VeXemPhim> ketQua = new MyQueue<>();
+        int conLai = k;
+        while (conLai > 0) {
+            int size = Math.min(conLai, s.seatMap.getCols());   // thử cụm lớn nhất trước
+            VeXemPhim v = giuGhe(s, tenKhach, size, now);
+            while (v == null) {                                  // không có thì thử cụm nhỏ hơn
+                size--;
+                v = giuGhe(s, tenKhach, size, now);
+            }
+            ketQua.enqueue(v);
+            conLai -= size;
+        }
+        return ketQua;
     }
 
     public boolean xacNhanVe(String maVe, long now) {
@@ -102,6 +138,14 @@ public class BookingService {
             throw new IllegalArgumentException("Tên khách không được trống");
         if (k < 1 || k > s.seatMap.getCols())
             throw new IllegalArgumentException("Số ghế phải từ 1 đến " + s.seatMap.getCols());
+    }
+
+    /** Thống kê tỉ lệ lấp đầy của một suất chiếu. */
+    public String thongKe(String maSuat, long now) {
+        SuatChieu s = capNhat(maSuat, now);
+        return String.format("Suất %s (%s): đã đặt %d/%d ghế, lấp đầy %.1f%%, đang chờ %d người.",
+                s.maSuat, s.tenPhim, s.seatMap.getBookedCount(), s.seatMap.getTotalSeats(),
+                s.seatMap.getFillRate() * 100, s.hangDoi.size());
     }
 
     public String layThongBao() { return thongBao.dequeue(); }
