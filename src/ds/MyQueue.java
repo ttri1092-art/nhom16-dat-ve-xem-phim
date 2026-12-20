@@ -20,7 +20,7 @@ public class MyQueue<T> {
     public T dequeue() {
         if (size == 0) return null;
         T x = peek();
-        a[head] = null;              
+        a[head] = null;
         head = (head + 1) % a.length;
         size--;
         return x;
