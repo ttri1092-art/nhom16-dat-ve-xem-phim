@@ -1,5 +1,6 @@
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import ds.MyQueue;
 import model.*;
 import service.BookingService;
 
@@ -51,8 +52,13 @@ public class Main {
                 break;
             }
             case "2": {
-                VeXemPhim v = dv.datVe(hoiSuat(), hoi("Tên"), Integer.parseInt(hoi("Số ghế")), now);
-                System.out.println("Đang giữ (xác nhận trong 5 phút): " + moTa(v));
+                String maSuat = hoiSuat();
+                String ten = hoi("Tên");
+                int k = Integer.parseInt(hoi("Số ghế"));
+                MyQueue<VeXemPhim> dsVe = dv.datVeTach(maSuat, ten, k, now);
+                while (!dsVe.isEmpty()) {
+                    System.out.println("Đang giữ (xác nhận trong 5 phút): " + moTa(dsVe.dequeue()));
+                }
                 break;
             }
             case "3":
