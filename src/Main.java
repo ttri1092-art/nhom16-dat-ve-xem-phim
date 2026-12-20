@@ -6,16 +6,19 @@ import service.BookingService;
 public class Main {
     private static final BufferedReader in =
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-
-
     private static final BookingService dv = new BookingService();
     private static final StringBuilder dsSuat = new StringBuilder();
     private static long lech = 0;   // số mili giây đã "tua" để demo hết hạn
 
     public static void main(String[] args) throws IOException {
+        System.setOut(new PrintStream(System.out, true, "UTF-8"));   // in tiếng Việt đúng font
         docDuLieu(args.length > 0 ? args[0] : "data/suat_chieu.txt");
+        if (dsSuat.length() == 0) {
+            System.out.println("Chưa có suất chiếu nào, kiểm tra lại file dữ liệu.");
+            return;
+        }
         while (true) {
-            System.out.println("\n1.Sơ đồ  2.Đặt vé  3.Xác nhận  4.Hủy  5.Đăng ký chờ  6.Tra vé  7.Tua phút  0.Thoát");
+            System.out.println("\n1.Sơ đồ  2.Đặt vé  3.Xác nhận  4.Hủy  5.Đăng ký chờ  6.Tra vé  7.Tua phút  8.Thống kê  0.Thoát");
             try {
                 String chon = hoi("Chọn");
                 if (chon.equals("0")) break;
@@ -26,8 +29,14 @@ public class Main {
                 System.out.println("Lỗi: cần nhập số nguyên.");
             } catch (IllegalArgumentException e) {
                 System.out.println("Lỗi: " + e.getMessage());
+            } catch (IllegalStateException e) {
+                System.out.println("Chưa đặt được: " + e.getMessage());
             }
-            for (String t; (t = dv.layThongBao()) != null; ) System.out.println(">> " + t);
+            String t = dv.layThongBao();
+            while (t != null) {
+                System.out.println(">> " + t);
+                t = dv.layThongBao();
+            }
         }
     }
 
@@ -43,8 +52,7 @@ public class Main {
             }
             case "2": {
                 VeXemPhim v = dv.datVe(hoiSuat(), hoi("Tên"), Integer.parseInt(hoi("Số ghế")), now);
-                System.out.println(v != null ? "Đang giữ: " + moTa(v)
-                        : "Chưa đặt được (hết ghế liền kề hoặc đang có người chờ). Chọn 5 để đăng ký chờ.");
+                System.out.println("Đang giữ (xác nhận trong 5 phút): " + moTa(v));
                 break;
             }
             case "3":
@@ -71,6 +79,9 @@ public class Main {
                 System.out.println("Đã tua " + phut + " phút.");
                 break;
             }
+            case "8":
+                System.out.println(dv.thongKe(hoiSuat(), now));
+                break;
             default:
                 System.out.println("Lựa chọn không hợp lệ.");
         }
@@ -112,8 +123,5 @@ public class Main {
         } catch (IOException e) {
             System.out.println("Không đọc được file " + file);
         }
-
-
-        SuatChieu s1 = new SuatChieu("V1","Connan", 5,5);
     }
 }

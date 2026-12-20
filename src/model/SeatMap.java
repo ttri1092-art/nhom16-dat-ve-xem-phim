@@ -18,29 +18,24 @@ public class SeatMap {
             }
         }
     }
-/*
-    public void printSeatMap() {
-        System.out.println("----SƠ ĐỒ GHÊ----");
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                if (seats[r][c].state == FREE) System.out.print(". ");
-                else if (seats[r][c].state == HELD) System.out.print("H ");
-                else System.out.print("X ");
-            }
-            System.out.println();
-        }
+
+    public int getRows() {
+        return rows;
     }
 
- */
     public int getCols() {
         return cols;
+    }
+
+    public int getTotalSeats() {
+        return rows * cols;
     }
 
     public String render() {
         StringBuilder sb = new StringBuilder("----SƠ ĐỒ GHẾ----\n");
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                int state = seats[r][c].TrangThai; // hoặc seats[r][c].state nếu dùng bản *_2/*_3
+                int state = seats[r][c].trangThai;
                 sb.append(state == FREE ? ". " : state == HELD ? "H " : "X ");
             }
             sb.append('\n');
@@ -51,31 +46,32 @@ public class SeatMap {
     public void printSeatMap() {
         System.out.print(render());
     }
-    //Giữ
+
+    // Giữ ghế
     public void hold(int r, int c, int k, long now) {
         for (int j = 0; j < k; j++) {
-            seats[r][c + j].TrangThai = HELD;
+            seats[r][c + j].trangThai = HELD;
             seats[r][c + j].expireTime = now + HOLD_MS;
         }
     }
 
-    //Xác nhận
+    // Xác nhận
     public void confirm(int r, int c, int k) {
         for (int j = 0; j < k; j++) {
-            if (seats[r][c + j].TrangThai == HELD) {
-                seats[r][c + j].TrangThai = BOOKED;
+            if (seats[r][c + j].trangThai == HELD) {
+                seats[r][c + j].trangThai = BOOKED;
                 bookedCount++;
             }
         }
     }
 
-    //Hủy ghế
+    // Hủy ghế
     public void release(int r, int c, int k) {
         for (int j = 0; j < k; j++) {
-            if (seats[r][c + j].TrangThai == BOOKED) {
+            if (seats[r][c + j].trangThai == BOOKED) {
                 bookedCount--;
             }
-            seats[r][c + j].TrangThai = FREE;
+            seats[r][c + j].trangThai = FREE;
             seats[r][c + j].expireTime = 0;
         }
     }
@@ -93,8 +89,8 @@ public class SeatMap {
         int count = 0;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                if (seats[r][c].TrangThai == HELD && now >= seats[r][c].expireTime) {
-                    seats[r][c].TrangThai = FREE;
+                if (seats[r][c].trangThai == HELD && now >= seats[r][c].expireTime) {
+                    seats[r][c].trangThai = FREE;
                     seats[r][c].expireTime = 0;
                     count++;
                 }
@@ -103,6 +99,7 @@ public class SeatMap {
         return count;
     }
 
+    // Tìm k ghế trống liền nhau gần giữa phòng nhất. Trả về {hàng, cột bắt đầu} hoặc null.
     public int[] findBestBlock(int k) {
         if (k <= 0 || k > cols) return null;
 
@@ -114,10 +111,9 @@ public class SeatMap {
 
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c + k <= cols; c++) {
-                // kiểm tra k ghế từ (r, c) có trống hết không
                 boolean trongHet = true;
                 for (int j = 0; j < k; j++) {
-                    if (seats[r][c + j].TrangThai != FREE) {
+                    if (seats[r][c + j].trangThai != FREE) {
                         trongHet = false;
                         break;
                     }
@@ -125,7 +121,7 @@ public class SeatMap {
                 if (trongHet) {
                     double tamCum = c + (k - 1) / 2.0;
                     double dist = Math.abs(tamCum - tamCot) + Math.abs(r - tamHang);
-                    if (dist < bestDist) {      // chỉ lấy khi nhỏ hơn hẳn, nên khi bằng nhau giữ cụm gặp trước
+                    if (dist < bestDist) {   // bằng nhau thì giữ cụm gặp trước
                         bestDist = dist;
                         best = new int[]{r, c};
                     }
