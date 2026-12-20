@@ -18,7 +18,7 @@ public class SeatMap {
             }
         }
     }
-
+/*
     public void printSeatMap() {
         System.out.println("----SƠ ĐỒ GHÊ----");
         for (int r = 0; r < rows; r++) {
@@ -31,10 +31,30 @@ public class SeatMap {
         }
     }
 
+ */
+    public int getCols() {
+        return cols;
+    }
+
+    public String render() {
+        StringBuilder sb = new StringBuilder("----SƠ ĐỒ GHẾ----\n");
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                int state = seats[r][c].TrangThai; // hoặc seats[r][c].state nếu dùng bản *_2/*_3
+                sb.append(state == FREE ? ". " : state == HELD ? "H " : "X ");
+            }
+            sb.append('\n');
+        }
+        return sb.toString();
+    }
+
+    public void printSeatMap() {
+        System.out.print(render());
+    }
     //Giữ
     public void hold(int r, int c, int k, long now) {
         for (int j = 0; j < k; j++) {
-            seats[r][c + j].state = HELD;
+            seats[r][c + j].TrangThai = HELD;
             seats[r][c + j].expireTime = now + HOLD_MS;
         }
     }
@@ -42,8 +62,8 @@ public class SeatMap {
     //Xác nhận
     public void confirm(int r, int c, int k) {
         for (int j = 0; j < k; j++) {
-            if (seats[r][c + j].state == HELD) {
-                seats[r][c + j].state = BOOKED;
+            if (seats[r][c + j].TrangThai == HELD) {
+                seats[r][c + j].TrangThai = BOOKED;
                 bookedCount++;
             }
         }
@@ -52,10 +72,10 @@ public class SeatMap {
     //Hủy ghế
     public void release(int r, int c, int k) {
         for (int j = 0; j < k; j++) {
-            if (seats[r][c + j].state == BOOKED) {
+            if (seats[r][c + j].TrangThai == BOOKED) {
                 bookedCount--;
             }
-            seats[r][c + j].state = FREE;
+            seats[r][c + j].TrangThai = FREE;
             seats[r][c + j].expireTime = 0;
         }
     }
@@ -73,8 +93,8 @@ public class SeatMap {
         int count = 0;
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                if (seats[r][c].state == HELD && now >= seats[r][c].expireTime) {
-                    seats[r][c].state = FREE;
+                if (seats[r][c].TrangThai == HELD && now >= seats[r][c].expireTime) {
+                    seats[r][c].TrangThai = FREE;
                     seats[r][c].expireTime = 0;
                     count++;
                 }
@@ -97,7 +117,7 @@ public class SeatMap {
                 // kiểm tra k ghế từ (r, c) có trống hết không
                 boolean trongHet = true;
                 for (int j = 0; j < k; j++) {
-                    if (seats[r][c + j].state != FREE) {
+                    if (seats[r][c + j].TrangThai != FREE) {
                         trongHet = false;
                         break;
                     }

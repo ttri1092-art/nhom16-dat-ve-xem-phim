@@ -14,3 +14,4 @@ public class SuatChieu {
         this.seatMap = new SeatMap(rows, cols);
     }
 }
+

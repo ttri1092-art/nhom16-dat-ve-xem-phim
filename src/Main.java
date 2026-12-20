@@ -6,6 +6,8 @@ import service.BookingService;
 public class Main {
     private static final BufferedReader in =
             new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+
+
     private static final BookingService dv = new BookingService();
     private static final StringBuilder dsSuat = new StringBuilder();
     private static long lech = 0;   // số mili giây đã "tua" để demo hết hạn
@@ -110,5 +112,8 @@ public class Main {
         } catch (IOException e) {
             System.out.println("Không đọc được file " + file);
         }
+
+
+        SuatChieu s1 = new SuatChieu("V1","Connan", 5,5);
     }
 }
