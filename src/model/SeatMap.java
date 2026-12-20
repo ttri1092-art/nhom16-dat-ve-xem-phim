@@ -76,6 +76,17 @@ public class SeatMap {
         }
     }
 
+    // Đếm số ghế đang trống
+    public int getFreeCount() {
+        int count = 0;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                if (seats[r][c].trangThai == FREE) count++;
+            }
+        }
+        return count;
+    }
+
     public int getBookedCount() {
         return bookedCount;
     }
