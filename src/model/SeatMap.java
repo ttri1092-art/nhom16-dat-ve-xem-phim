@@ -32,11 +32,18 @@ public class SeatMap {
     }
 
     public String render() {
-        StringBuilder sb = new StringBuilder("----SƠ ĐỒ GHẾ----\n");
+        StringBuilder sb = new StringBuilder(rows + " x " + cols + "\n");
+        sb.append("----SƠ ĐỒ GHẾ----\n");
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
                 int state = seats[r][c].trangThai;
-                sb.append(state == FREE ? ". " : state == HELD ? "H " : "X ");
+                if (state == FREE){
+                    sb.append(". ");
+                } else if (state == HELD){
+                    sb.append("H ");
+                } else{
+                    sb.append("X ");
+                }
             }
             sb.append('\n');
         }

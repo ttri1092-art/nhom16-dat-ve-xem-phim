@@ -6,3 +6,7 @@ out/
 *.iml
 *.log
 sources.txt
+out/
+.idea/
+*.iml
+nhom16-dat-ve-xem-phim/

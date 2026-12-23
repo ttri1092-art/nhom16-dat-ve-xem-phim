@@ -1,4 +1,4 @@
-S1;Conan;5;8
+S1;Conan;6;6
 S2;Doraemon;6;10
 S3;Avengers;8;12
 S4;Phim nho de demo hang cho;2;4
