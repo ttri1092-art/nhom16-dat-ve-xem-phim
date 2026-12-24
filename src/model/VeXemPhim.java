@@ -3,7 +3,7 @@ package model;
 public class VeXemPhim {
     public String maVe, maSuat, tenKhach;
     public int hang, cotBatDau, soGhe;
-    public String trangThai; // HELD, PAID, CANCELLED
+    public String trangThai;
     public long thoiDiemTao;
 
     public VeXemPhim(String maVe, String maSuat,

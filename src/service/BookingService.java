@@ -159,7 +159,7 @@ public class BookingService {
         int[] p = s.seatMap.findBestBlock(k);
         if (p == null) return null;
         s.seatMap.hold(p[0], p[1], k, now);
-        String ma = String.format("V%06d", ++soVe);
+        String ma = String.format("V%04d", ++soVe);
         VeXemPhim v = new VeXemPhim(ma, s.maSuat, tenKhach, p[0], p[1], k, HELD, now);
         veTable.put(ma, v);
         dangGiu.get(s.maSuat).enqueue(v);

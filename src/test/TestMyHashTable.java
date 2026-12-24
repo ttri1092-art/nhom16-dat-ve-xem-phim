@@ -45,7 +45,7 @@ public class TestMyHashTable {
 
         suatTable.put(suat.maSuat, suat);
 
-// Tìm suất chiếu
+
         SuatChieu ketQua = suatTable.get("SC01");
     }
 }

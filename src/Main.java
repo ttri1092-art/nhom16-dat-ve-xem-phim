@@ -62,11 +62,11 @@ public class Main {
                 break;
             }
             case "3":
-                System.out.println(dv.xacNhanVe(hoi("Mã vé"), now) ? "Xác nhận thành công."
+                System.out.println(dv.xacNhanVe(hoi("Mã vé").toUpperCase(), now) ? "Xác nhận thành công."
                         : "Không xác nhận được (sai mã, hết hạn, đã hủy hoặc đã xác nhận).");
                 break;
             case "4":
-                System.out.println(dv.huyVe(hoi("Mã vé"), now) ? "Đã hủy vé."
+                System.out.println(dv.huyVe(hoi("Mã vé").toUpperCase(), now) ? "Đã hủy vé."
                         : "Không hủy được (sai mã hoặc vé không còn hiệu lực).");
                 break;
             case "5":
@@ -74,7 +74,7 @@ public class Main {
                 System.out.println("Đã nhận đăng ký.");
                 break;
             case "6": {
-                VeXemPhim v = dv.timVe(hoi("Mã vé"), now);
+                VeXemPhim v = dv.timVe(hoi("Mã vé").toUpperCase(), now);
                 System.out.println(v != null ? moTa(v) : "Không tìm thấy vé.");
                 break;
             }

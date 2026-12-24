@@ -1,6 +1,6 @@
 package model;
 
-/** Yêu cầu trong danh sách chờ. Người phụ trách: Thế Hoàng. */
+/*Người phụ trách: Thế Hoàng. */
 public class YeuCauCho {
     public final String tenKhach;
     public final int soGhe;

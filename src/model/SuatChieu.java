@@ -2,7 +2,7 @@ package model;
 
 import ds.MyQueue;
 
-/** Suất chiếu: sơ đồ ghế và danh sách chờ riêng. Người phụ trách: Huy Hoàng. */
+/** Suất chiếu. Người phụ trách: Huy Hoàng. */
 public class SuatChieu {
     public String maSuat, tenPhim;
     public SeatMap seatMap;
