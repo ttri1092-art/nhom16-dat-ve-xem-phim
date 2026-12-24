@@ -132,7 +132,7 @@ Sau khi chạy, chương trình hiển thị menu:
 | 3 | Xác nhận thanh toán vé đang giữ |
 | 4 | Hủy vé (nếu có người chờ, ghế được tự động xếp cho người đầu hàng đợi) |
 | 5 | Đăng ký vào hàng chờ khi suất hết ghế |
-| 6 | Tra cứu vé theo mã (ví dụ `V000001`) |
+| 6 | Tra cứu vé theo mã (ví dụ `V001`) |
 | 7 | Tua thời gian thêm một số phút (để thử giữ ghế hết hạn mà không phải chờ thật) |
 | 8 | Thống kê tỷ lệ lấp đầy các suất |
 | 0 | Thoát |
