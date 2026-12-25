@@ -42,7 +42,7 @@ public class BookingService {
     public VeXemPhim datVe(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
         kiemTra(s, tenKhach, k);
-        if (!s.hangDoi.isEmpty())   // FIFO chặt: khách mới không chen hàng
+        if (!s.hangDoi.isEmpty())
             throw new IllegalStateException("Đang có người chờ trước, hãy chọn 5 để đăng ký chờ.");
         VeXemPhim v = giuGhe(s, tenKhach, k, now);
         if (v == null)
@@ -50,10 +50,7 @@ public class BookingService {
         return v;
     }
 
-    /**
-     * Đặt k ghế: ưu tiên các ghế liền nhau, nếu không có thì tách thành nhiều vé nhỏ.
-     * Trả về hàng đợi các vé đã giữ.
-     */
+
     public MyQueue<VeXemPhim> datVeTach(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
         if (tenKhach == null || tenKhach.trim().isEmpty())
@@ -86,7 +83,7 @@ public class BookingService {
         return true;
     }
 
-    /** Tra cứu vé (đã cập nhật hết hạn). Trả null nếu không có mã. */
+
     public VeXemPhim timVe(String maVe, long now) {
         VeXemPhim v = veTable.get(maVe);
         if (v != null) capNhat(v.maSuat, now);
@@ -94,8 +91,8 @@ public class BookingService {
     }
 
     /**
-     * Đăng ký chờ k ghế. k không vượt quá một hàng thì phải đợi k ghế liền nhau;
-     * k lớn hơn số cột thì vẫn nhận, và sẽ được tách thành nhiều vé khi cấp ghế.
+     * Đăng ký chờ k ghế. Được cấp khi đủ k ghế trống:
+     * ưu tiên ghế liền nhau, không có thì tách thành nhiều vé.
      */
     public void dangKyCho(String maSuat, String tenKhach, int k, long now) {
         SuatChieu s = capNhat(maSuat, now);
@@ -124,15 +121,8 @@ public class BookingService {
 
     /** Giữ ghế cho người đầu hàng chờ. Trả về các vé đã giữ, hoặc null nếu chưa đủ chỗ. */
     private MyQueue<VeXemPhim> giuChoNguoiCho(SuatChieu s, YeuCauCho y, long now) {
-        if (y.soGhe <= s.seatMap.getCols()) {           // vừa một hàng: vẫn cần k ghế liền nhau
-            VeXemPhim v = giuGhe(s, y.tenKhach, y.soGhe, now);
-            if (v == null) return null;
-            MyQueue<VeXemPhim> ds = new MyQueue<>();
-            ds.enqueue(v);
-            return ds;
-        }
-        if (s.seatMap.getFreeCount() < y.soGhe) return null;   // quá số cột: chỉ cần đủ tổng ghế trống
-        return giuNhieuGhe(s, y.tenKhach, y.soGhe, now);       // rồi tách thành nhiều vé
+        if (s.seatMap.getFreeCount() < y.soGhe) return null;
+        return giuNhieuGhe(s, y.tenKhach, y.soGhe, now);   // ưu tiên liền nhau, hết thì tách
     }
 
     /**
@@ -159,7 +149,7 @@ public class BookingService {
         int[] p = s.seatMap.findBestBlock(k);
         if (p == null) return null;
         s.seatMap.hold(p[0], p[1], k, now);
-        String ma = String.format("V%04d", ++soVe);
+        String ma = String.format("V%03d", ++soVe);
         VeXemPhim v = new VeXemPhim(ma, s.maSuat, tenKhach, p[0], p[1], k, HELD, now);
         veTable.put(ma, v);
         dangGiu.get(s.maSuat).enqueue(v);
