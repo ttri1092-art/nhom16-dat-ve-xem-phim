@@ -10,7 +10,7 @@
 
 | STT | MSSV | Họ và tên | Phần phụ trách |
 |---|---|---|---|
-| 1 | 25162124 | Trần Minh Tri | Sơ đồ ghế (mảng 2 chiều), tìm cụm ghế gần tâm phòng |
+| 1 | 25162124 | Trần Minh Trí | Sơ đồ ghế (mảng 2 chiều), tìm cụm ghế gần tâm phòng |
 | 2 | 25162037 | Đỗ Huy Hoàng | Bảng băm tự cài đặt (`MyHashTable`, `Node`), tra cứu vé theo mã |
 | 3 | 25162038 | Nguyễn Huỳnh Thế Hoàng | Hàng đợi tự cài đặt (`MyQueue`), luồng nghiệp vụ (`BookingService`), giao diện dòng lệnh (`Main`) |
 | 4 | 22110125 | Đặng Thái Dương | Đo thực nghiệm (`Benchmark`), báo cáo, slide |
