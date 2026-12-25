@@ -157,7 +157,7 @@ java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out bench.Benchmark
 
 ## Tài liệu
 
-Báo cáo (.docx) và slide (.pptx) nằm trong thư mục `report/`.
+Báo cáo (.docx) nằm trong thư mục `report/`.
 
 ## Khai báo sử dụng AI
 
