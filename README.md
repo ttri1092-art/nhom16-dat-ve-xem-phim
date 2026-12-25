@@ -47,7 +47,7 @@ nhom16-dat-ve-xem-phim/
 │   └── bench/            Benchmark (đo thực nghiệm)
 ├── data/
 │   └── suat_chieu.txt    Dữ liệu mẫu các suất chiếu
-├── report/               Báo cáo (.docx) và slide (.pptx)
+├── report/               Báo cáo (.docx) 
 └── README.md
 ```
 
