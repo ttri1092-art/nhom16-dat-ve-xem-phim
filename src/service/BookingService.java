@@ -57,7 +57,7 @@ public class BookingService {
             throw new IllegalArgumentException("Tên khách không được trống");
         if (k < 1)
             throw new IllegalArgumentException("Số ghế phải lớn hơn 0");
-        if (!s.hangDoi.isEmpty())   // FIFO chặt: khách mới không chen hàng
+        if (!s.hangDoi.isEmpty())
             throw new IllegalStateException("Đang có người chờ trước, hãy chọn 5 để đăng ký chờ.");
         if (s.seatMap.getFreeCount() < k)
             throw new IllegalStateException("Chỉ còn " + s.seatMap.getFreeCount() + " ghế trống.");
